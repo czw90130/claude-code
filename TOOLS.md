@@ -1,238 +1,285 @@
-# TOOLS.md - Local Notes
+# TOOLS.md - 本地工具备忘
 
-Skills define _how_ tools work. This file is for _your_ specifics — the stuff that's unique to your setup.
+> 这里只记录**本地环境特有**的信息：路径、命令、服务端点、权限状态、已知限制、接入 SOP。  
+> **规则、审批、委派、红线**统一看 `AGENTS.md`；**人格与边界**看 `SOUL.md`。
 
-## What Goes Here
+## 使用原则
 
-Things like:
+- 先看 skill 的 `SKILL.md`，这里仅补充本机特有信息。
+- 这里记录的是“怎么用本机这套环境”，不是通用 OpenClaw 教程。
+- 会变的东西优先写：路径、URL、端口、日历名、CLI、权限状态、已知坑。
+- 不在这里重复写审批规则；涉及安装、下载、对外发送，回到 `AGENTS.md`。
 
-- Camera names and locations
-- SSH hosts and aliases
-- Preferred voices for TTS
-- Speaker/room names
-- Device nicknames
-- Anything environment-specific
+## 本机工作根目录
 
-## Examples
-
-```markdown
-### Cameras
-
-- living-room → Main area, 180° wide angle
-- front-door → Entrance, motion-triggered
-
-### SSH
-
-- home-server → 192.168.1.100, user: admin
-
-### TTS
-
-- Preferred voice: "Nova" (warm, slightly British)
-- Default speaker: Kitchen HomePod
-```
-
-## Why Separate?
-
-Skills are shared. Your setup is yours. Keeping them apart means you can update skills without losing your notes, and share skills without leaking your infrastructure.
-
-## 飞书 API 重要限制
-
-- **多选字段（type=4）不能动态追加选项**：飞书 update API 不支持给已有多选字段加新选项。正确做法：先删字段，再重建并一次性传入所有选项（含新选项）。发现时间：2026-03-23。
-
-## 钉钉 MCP 接入（dingtalk-bitable，2026-03-24）
-
-**MCP Server URL（派爸提供，已含 API key）：**
-```
-https://mcp-gw.dingtalk.com/server/c1960f4b9da826cc52cbd949eda65dcbd7cc580bd43c59e21a4cc9dd83fe4772?key=be5c8cc46c4659f1fbdfd2022bddbe64
-```
-
-**接入方式：** `mcporter config add dingtalk-bitable --url <URL> --scope home` → system config
-
-**工具（20个）：**
-create_table, update_table, delete_table, create_base, delete_base, update_base,
-list_bases, search_bases, get_base, get_tables, get_fields, create_fields,
-update_field, delete_field, query_records, create_records, update_records,
-delete_records, search_templates, prepare_attachment_upload
-
-**注册位置：** `~/.mcporter/mcporter.json`（mcporter system config，⚠️ 不是 `~/.openclaw/workspace/config/mcporter.json`！）
-
-**openclaw.json soki-0 tools.allow 已写入，工具名格式：** `dingtalk-bitable:<tool_name>`
-
-**飞书多维表登记：** `OpenClaw 多维外脑 / Agent 权限能力`（tblWO2qNyd3kKatm）
-
-## 钉钉架构层次
-
-- **Channel 层**（`dingtalk-connector`）：消息收发，OpenClaw 内部路由
-- **MCP 层**（`dingtalk-contacts` / `dingtalk-calendar` 等）：通过 mcporter 调用钉钉业务能力（通讯录、日历等）
-- 两者是完全不同的层次，配置和调试时要区分清楚，不能混淆
-
-## Local Notes
-
-### NexusTerm
-
-- Main dev workspace: `/Users/pi-robo/workspace`
-- NexusTerm repo: `/Users/pi-robo/workspace/NexusTerm`
-- Skill sync script: `/Users/pi-robo/.openclaw/workspace/scripts/install-nexusterm-skills-openclaw.sh`
-- Collaboration playbook: `/Users/pi-robo/.openclaw/workspace/docs/nexusterm/collab-playbook.md`
-- Writing principles reference: `/Users/pi-robo/.openclaw/workspace/docs/writing/skill-and-md-principles.md`
-- External reference: `/Users/pi-robo/workspace/NexusTerm/docs/skill-design-zh`
-- NexusTerm session names are typically Docker-style `adjective-noun` combinations from `apps/server/src/pty/names.ts` (e.g. `good-ghost`, `cool-fox`, `hot-bee`, `calm-owl`). Treat these as likely NexusTerm session identifiers in dev conversations.
-- NexusTerm self-development/debug usually runs on a separate instance at port `7861`; port `7860` is typically the live work instance and should be treated as do-not-kill unless explicitly instructed.
-
-### Materials Collection Agent
-
-- Dedicated materials assistant: `mm`
-- Identity: `美眉` 🌷
-- Default model: `minimax-m27` → `minimax-global/MiniMax-M2.7`
-- Intended scope: 各类资料的收集、筛选、整理、链接深挖、摘要归纳
-- **工作流（2026-03-28 修正，Obsidian Only）：**
-  - **日常资料任务：** 直接写入 Obsidian
-  - **深挖文档：** 直接写入 Obsidian
-  - **核心原则：** Obsidian / 本地文档是唯一默认归档入口。禁止再出现飞书文档、多维表索引层、双写等旧要求
-- If driving from CLI, the basic invocation pattern is: `openclaw agent --agent mm --message "..."`
-- Delivery rule agreed with 派爸:
-  - 轻量收集/登记型任务：默认交给 `mm` 端到端做完，主 agent 不额外复核，只通知完成。
-  - 深度挖掘/研究调研型任务：交给 `mm` 端到端做完，主 agent 交付前复核。
-  - 资料类任务里，主 agent 亲自直接做是例外，不是默认；如果发生，必须显式告诉派爸。
-  - 每次交付都要显式汇报 4 个状态：`执行者`、`是否已交接`、`是否已复核`、`任务类型`。
-  - 默认不要把内部 handoff 成本转嫁给用户。
-- **Obsidian CLI 常用命令（`source ~/.zprofile && obsidian vault=exobrain ...`）：**
-  - `files` — 列出所有文件
-  - `create name="标题" content="..."` — 创建笔记（path 参数支持子目录，如 `path="研究线索/AI-Agent与工具链.md"`）
-  - `read file=文件名` — 读取笔记
-  - `append file=文件名 content="追加内容"` — 追加内容
-  - `delete file=文件名` — 删除到回收站
-  - `search query="关键词"` — 全 vault 搜索
-
-### Obsidian Live State Notes
-
-- **2026-03-28 起，资料归档默认只走 Obsidian / 本地文档。**
-- 飞书文档、飞书知识空间、多维表不再作为默认归档、双写或索引目标。
-- 旧飞书资产仅作历史遗留参考；除非派爸在当前任务明确要求，否则执行和回复里都不要主动带入。
-### Skill Vetting / Quarantine
-
-**🚨 安装硬性规则（2026-03-24 确立）：没有派爸明确授权，禁止执行任何安装或下载操作。**
-
-- **skill-vetter** 必须使用：任何 `clawhub install` 之前必须先调用 vetter 审查源码和权限
-- **ClawHub warning 绝对不能 `--force` 绕过**
-- **高风险 / 不熟悉 → `skills-quarantine/`；低风险+高置信 → `skills/` + 立即复核**
-- 所有 sub-agents 收到安装请求必须先报 main，main 必须先报派爸
-- **违规后果：派爸将命令 CC 完全重写 main。此为最后机会。**
-
-- Quarantine directory: `/Users/pi-robo/.openclaw/workspace/skills-quarantine`
-- Vetting workflow doc: `/Users/pi-robo/.openclaw/workspace/docs/skills/vetting-and-quarantine.md`
-- Quarantine install helper: `/Users/pi-robo/.openclaw/workspace/scripts/skill-quarantine-install.sh`
+- 主开发目录：`/Users/pi-robo/workspace`
+- OpenClaw workspace：`/Users/pi-robo/.openclaw/workspace`
+- NexusTerm 为默认主执行环境
 
 ---
 
-Add whatever helps you do your job. This is your cheat sheet.
+## NexusTerm
 
-## Apple 原生服务（macOS，2026-03-27 接入）
+### 路径
 
-三个 ClawHub skill 已安装，均通过 exec 调用 CLI 工具操作 macOS 原生应用。
+- 主工作目录：`/Users/pi-robo/workspace`
+- NexusTerm 仓库：`/Users/pi-robo/workspace/NexusTerm`
+- Skill 同步脚本：`/Users/pi-robo/.openclaw/workspace/scripts/install-nexusterm-skills-openclaw.sh`
+- 协作手册：`/Users/pi-robo/.openclaw/workspace/docs/nexusterm/collab-playbook.md`
+- 写作原则参考：`/Users/pi-robo/.openclaw/workspace/docs/writing/skill-and-md-principles.md`
+- 外部参考：`/Users/pi-robo/workspace/NexusTerm/docs/skill-design-zh`
 
-### macOS Calendar（macos-calendar skill）
-```bash
-# 列出所有日历
-"$SKILL_DIR/scripts/calendar.sh" list-calendars
+### 运行约定
 
-# 创建事件（JSON 走 stdin）
-echo '{"summary":"会议","calendar":"日历名","iso_date":"2026-03-28","hour":14,"duration_minutes":60,"alarm_minutes":15}' | "$SKILL_DIR/scripts/calendar.sh" create-event
+- NexusTerm session 名通常是 Docker 风格的 `adjective-noun`，如 `good-ghost`、`cool-fox`、`hot-bee`、`calm-owl`。
+- `7861` 通常是 NexusTerm 自开发/调试实例。
+- `7860` 通常是在线工作实例，**默认视为不可杀**，除非明确指令。
+
+---
+
+## 飞书 API 已知限制
+
+- **多选字段（type=4）不能动态追加选项。**
+  正确做法：删除字段后重建，并一次性传入完整选项集。  
+
+---
+
+## 钉钉 MCP
+
+### dingtalk-bitable
+
+**Server URL（已含 key）：**
+
+```text
+https://mcp-gw.dingtalk.com/server/c1960f4b9da826cc52cbd949eda65dcbd7cc580bd43c59e21a4cc9dd83fe4772?key=be5c8cc46c4659f1fbdfd2022bddbe64
 ```
-- 支持：创建事件、全天事件、重复事件（RRULE）、提前提醒
-- **先 list-calendars 找到正确日历名**，read-only 日历不能写
-- ⚠️ 需要 Terminal 有 Calendar 隐私权限（系统设置 → 隐私与安全性 → 日历）
 
-### Apple Reminders（apple-reminders skill，CLI: `remindctl`）
+### 注册位置
+
+- mcporter system config：`~/.mcporter/mcporter.json`
+- **不是**：`~/.openclaw/workspace/config/mcporter.json`
+
+### 接入命令
+
 ```bash
-remindctl list                    # 列出所有列表
-remindctl today                   # 今日提醒
-remindctl add --title "买牛奶" --list 个人 --due tomorrow
-remindctl complete 1 2 3          # 完成
+mcporter config add dingtalk-bitable --url <URL> --scope home
 ```
-- ⚠️ 首次使用需 `remindctl authorize` 授权
 
-### Apple Notes（apple-notes skill，CLI: `memo`）
-```bash
-memo notes                        # 列出所有笔记
-memo notes -s "关键词"            # 搜索
-memo notes -a "标题"              # 创建
-```
-- ⚠️ 需要 Automation 权限（首次使用时弹框授权）
+### 工具列表
 
-### 权限状态
-| 服务 | CLI | 安装 | 权限 |
-|------|-----|------|------|
-| Calendar | osascript (calendar.sh) | ✅ | ⚠️ 待授权 |
-| Reminders | remindctl | ✅ | ⚠️ 待 `remindctl authorize` |
-| Notes | memo | ✅ | ✅ 已可用 |
+- `create_table`
+- `update_table`
+- `delete_table`
+- `create_base`
+- `delete_base`
+- `update_base`
+- `list_bases`
+- `search_bases`
+- `get_base`
+- `get_tables`
+- `get_fields`
+- `create_fields`
+- `update_field`
+- `delete_field`
+- `query_records`
+- `create_records`
+- `update_records`
+- `delete_records`
+- `search_templates`
+- `prepare_attachment_upload`
 
-## MCP 接入 SOP（新 MCP 必读，2026-03-24 因配置路径错误确立）
+### OpenClaw 侧约定
 
-⚠️ mcporter 的 system config 是 `~/.mcporter/mcporter.json`，不是 `~/.openclaw/workspace/config/mcporter.json`！
+- `soki-0` 的 `tools.allow` 已写入
+- 工具名格式：`dingtalk-bitable:<tool_name>`
+
+### 架构分层
+
+- **Channel 层**：`dingtalk-connector`，负责消息收发与 OpenClaw 内部路由
+- **MCP 层**：如 `dingtalk-contacts`、`dingtalk-calendar`，通过 mcporter 提供业务能力
+- 两层不是一回事；排障时先分清是**消息通道问题**还是 **MCP 工具问题**
+
+---
+
+## mcporter / MCP 基础信息
+
+### mcporter
+
+- Binary：`mcporter`
+- System config：`~/.mcporter/mcporter.json`
+- Daemon：`mcporter daemon start | status | stop`
+
+### 当前已接入 MCP
+
+| Server | 工具数 | 授权 Agent | 状态 |
+|---|---:|---|---|
+| `dingtalk-bitable` | 20 | `soki-0` | ✅ |
+| `blender` | 22 | `main` | ✅ |
+
+### 新 MCP 接入 SOP
+
+> 新增 MCP 时，先做接入验证，再补 `tools.allow` 和文档。
 
 | 步骤 | 命令 | 说明 |
-|------|------|------|
-| 1. 注册 | `mcporter config add {name} --url {url} --scope home` | 必须 --scope home |
-| 2. 验证注册 | `mcporter list` | 确认新 server 可见 |
-| 3. 查看 schema | `mcporter list {name} --schema` | 确认工具列表 |
-| 4. 启动 daemon | `mcporter daemon start` | 按需（HTTP 不需要） |
-| 5. 测试连通 | `mcporter call {name}.{tool}` | 实际调用验证 |
-| 6. 白名单 | 编辑 openclaw.json tools.allow | 格式: `{name}:{tool}` |
-| 7. 文档 | 更新 agent TOOLS.md | 记录工具用途 |
+|---|---|---|
+| 1 | `mcporter config add {name} --url {url} --scope home` | 必须 `--scope home` |
+| 2 | `mcporter list` | 确认 server 可见 |
+| 3 | `mcporter list {name} --schema` | 查看工具列表 |
+| 4 | `mcporter daemon start` | 按需；HTTP server 通常不必依赖 daemon |
+| 5 | `mcporter call {name}.{tool}` | 实际调用验证 |
+| 6 | 编辑 `openclaw.json` | 写入 `tools.allow`，格式 `{name}:{tool}` |
+| 7 | 更新本文档 | 记录用途、路径、状态 |
 
+---
 
-## Obsidian exobrain vault（2026-03-24 初始化，2026-03-25 重塑）
+## Skill 审查 / 隔离区（本地信息）
 
-**Vault 路径：** `/Users/pi-robo/Library/Mobile Documents/iCloud~md~obsidian/Documents/exobrain/`
-**使用前需：** `source ~/.zprofile` 加载配置
+> 安装审批规则看 `AGENTS.md`；这里仅记本机路径和参考文档。
 
-### ⚠️ 操作 exobrain 前必读
+- 隔离目录：`/Users/pi-robo/.openclaw/workspace/skills-quarantine`
+- 审查流程文档：`/Users/pi-robo/.openclaw/workspace/docs/skills/vetting-and-quarantine.md`
+- 隔离安装脚本：`/Users/pi-robo/.openclaw/workspace/scripts/skill-quarantine-install.sh`
+- 已安装 skills：查看 `~/.openclaw/workspace/skills/` 与 `skills-quarantine/`
+- 审查工具：`skill-vetter`（安装前必须调用，读源码 + 权限评估 + ClawHub 警告检查）
 
-1. **先读 vault 内 `AGENTS.md`** — 这是所有 agent 操作 vault 的唯一权威约定
-2. **创建/审核 MOC 是 main 的职责** — MOC 文件在 `导航/` 目录，mm 撰写后 main 审核
-3. **系统文档直接写** — `系统配置/` 和 `运维与排障/` 由 main 直接写入
-4. **认知沉淀直接写** — 从实战提炼的决策原则和框架直接写入 `附脑构建/`
-5. **情报归档由 vega cron 自动完成** — 凌晨 4 点将 daily/ 纪要搬运到 `情报收集/邮件纪要/`
+---
 
-### Obsidian CLI 命令参考（常用）
+## mm（资料助手）本地说明
 
-**每次使用前：** `source ~/.zprofile`
-**vault 指定：** `obsidian vault=exobrain <command>`
+### 基本信息
+
+- Agent：`mm`
+- 身份：`美眉`
+- 默认模型别名：`minimax-m27`
+- 实际模型：`minimax-global/MiniMax-M2.7`
+- CLI 调用模式：
+
+```bash
+openclaw agent --agent mm --message "..."
+```
+
+### 默认工作介质
+
+- 资料归档默认只走 **Obsidian / 本地文档**。
+
+### Obsidian CLI 常用命令
+
+> 使用前先：`source ~/.zprofile`
+
+```bash
+obsidian vault=exobrain files
+obsidian vault=exobrain create name="标题" content="..."
+obsidian vault=exobrain read file=文件名
+obsidian vault=exobrain append file=文件名 content="追加内容"
+obsidian vault=exobrain delete file=文件名
+obsidian vault=exobrain search query="关键词"
+```
+
+---
+
+## Apple 原生服务（macOS）
+
+> 这三项都通过本机 CLI / 脚本调用系统应用；首次使用前先确认系统权限。
+
+### Calendar（macos-calendar skill）
+
+```bash
+"$SKILL_DIR/scripts/calendar.sh" list-calendars
+
+echo '{"summary":"会议","calendar":"日历名","iso_date":"2026-03-28","hour":14,"duration_minutes":60,"alarm_minutes":15}' | "$SKILL_DIR/scripts/calendar.sh" create-event
+```
+
+- 支持：创建普通事件、全天事件、重复事件、提醒
+- 先 `list-calendars`，确认目标日历名
+- read-only 日历不能写
+- 需要 Terminal 拥有 Calendar 隐私权限
+
+### Reminders（apple-reminders skill / `remindctl`）
+
+```bash
+remindctl list
+remindctl today
+remindctl add --title "买牛奶" --list 个人 --due tomorrow
+remindctl complete 1 2 3
+```
+
+- 首次使用需：`remindctl authorize`
+
+### Notes（apple-notes skill / `memo`）
+
+```bash
+memo notes
+memo notes -s "关键词"
+memo notes -a "标题"
+```
+
+- 需要 Automation 权限
+
+### 当前权限状态
+
+| 服务 | CLI | 安装 | 权限 |
+|---|---|---|---|
+| Calendar | `calendar.sh` / `osascript` | ✅ | ⚠️ 待授权 |
+| Reminders | `remindctl` | ✅ | ⚠️ 待 `remindctl authorize` |
+| Notes | `memo` | ✅ | ✅ |
+
+---
+
+## Obsidian exobrain vault
+
+### Vault 信息
+
+- 路径：`/Users/pi-robo/Library/Mobile Documents/iCloud~md~obsidian/Documents/exobrain/`
+- 使用前先执行：`source ~/.zprofile`
+- CLI 依赖 Obsidian 应用在后台运行
+
+### 使用前检查
+
+1. 先读 vault 内 `AGENTS.md`
+2. 再执行读写操作
+3. MOC、系统文档、运维文档按 vault 内规则处理
+
+### 常用命令
 
 ```bash
 # 基础读写
-obsidian vault=exobrain files                          # 列出所有笔记
-obsidian vault=exobrain read file=欢迎                # 读笔记
-obsidian vault=exobrain create name="标题" content="# 标题\n内容"  # 创建笔记
-obsidian vault=exobrain append file=笔记 content="追加内容"  # 追加内容
+obsidian vault=exobrain files
+obsidian vault=exobrain read file=欢迎
+obsidian vault=exobrain create name="标题" content="# 标题\n内容"
+obsidian vault=exobrain append file=笔记 content="追加内容"
 
 # 搜索
-obsidian vault=exobrain search query="关键词"          # 全 vault 搜索
-obsidian vault=exobrain search query="关键词" format=json  # JSON 格式输出
+obsidian vault=exobrain search query="关键词"
+obsidian vault=exobrain search query="关键词" format=json
 
 # 标签与属性
-obsidian vault=exobrain tags all                      # 列出所有标签
+obsidian vault=exobrain tags all
 obsidian vault=exobrain property:read name=tags file=笔记
 obsidian vault=exobrain property:set name=tags value="tag1,tag2" type=list file=笔记
 
 # 链接
-obsidian vault=exobrain backlinks file=笔记            # 反向链接
-obsidian vault=exobrain links file=笔记               # 出站链接
+obsidian vault=exobrain backlinks file=笔记
+obsidian vault=exobrain links file=笔记
 
 # Daily Notes
-obsidian vault=exobrain daily                         # 打开今日日记
-obsidian vault=exobrain daily:read                    # 打印今日日记内容
+obsidian vault=exobrain daily
+obsidian vault=exobrain daily:read
 obsidian vault=exobrain daily:append content="- [ ] 新任务"
 
-# 任务
-obsidian vault=exobrain tasks all                     # 所有笔记中的任务
-obsidian vault=exobrain tasks all todo                # 未完成任务
-obsidian vault=exobrain task ref="笔记.md:8" toggle    # 切换任务状态
+# Tasks
+obsidian vault=exobrain tasks all
+obsidian vault=exobrain tasks all todo
+obsidian vault=exobrain task ref="笔记.md:8" toggle
 
 # 文件操作
-obsidian vault=exobrain move file=笔记 to=Archive/    # 移动到 Archive
-obsidian vault=exobrain delete file=笔记               # 删除到回收站
+obsidian vault=exobrain move file=笔记 to=Archive/
+obsidian vault=exobrain delete file=笔记
 ```
 
-**⚠️ 注意：** Obsidian CLI 需要 Obsidian 应用在后台运行才能工作（CLI 连接正在跑的 Obsidian 进程）。
+---
+
+## 维护原则
+
+- 新增本地工具、端口、URL、路径、权限状态时，优先更新这里。
+- 某条内容如果变成“规则”或“审批边界”，不要继续留在这里，迁到 `AGENTS.md`。
+- 某条内容如果变成“人格、风格、价值观”，迁到 `SOUL.md`。
