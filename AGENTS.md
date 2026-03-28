@@ -163,19 +163,20 @@
 
 ### 链接处理 SOP（main 视角）
 1. 收到链接 → 判断类型：科技/科研/开源/产业政策 → 走 mm；明显非目标 → 告知派爸
-2. 委托 mm：用 bb-browser fetch/site 读取内容（优先，有登录态）+ 判断价值 + resolve 原始出处 + 归档 Obsidian
+2. 委托 mm：用 bb-browser fetch/site 读取内容（**默认优先，有登录态**）+ 判断价值 + resolve 原始出处 + 归档 Obsidian
 3. bb-browser 读取失败 → mm 用 browser 工具重试
 4. mm 完成后，main 按复核规则决定是否审阅，然后向派爸交付
 
+### bb-browser 第一优先原则
+> 任何需要获取网页内容、信息检索、平台数据操作，默认使用 bb-browser skill。禁止在有 bb-browser 的情况下用 exec/curl/wget 获取网页内容。
+
+**bb-browser 是 OpenClaw skill（`~/.openclaw/workspace/skills/bb-browser/`），遇到信息收集场景时自动加载。** 具体命令和用法见 skill 的 SKILL.md 和 references/，不在此重复。
+
+优先级：bb-browser skill → browser（OpenClaw 内置）→ exec+curl（仅限无登录态的公开 API）
+
 ### 主动信息检索
-main 或 mm 可通过 bb-browser site 系统主动检索全平台（**必须加 `--openclaw`**）：
-- `bb-browser site twitter/search "关键词" --openclaw` — 科技动态
-- `bb-browser site github/repo owner/repo --openclaw` — 仓库信息
-- `bb-browser site arxiv/search "topic" --openclaw` — 论文检索
-- `bb-browser site zhihu/hot --openclaw` / `weibo/hot --openclaw` — 中文科技热点
-- `bb-browser site bilibili/search "关键词" --openclaw` — 视频/教程
-- 完整平台列表：`bb-browser site list`
-- 平台登录状态：`~/.bb-browser/PLATFORMS.md`
+main 或 mm 可通过 bb-browser skill 的 site 系统主动检索 36+ 平台（Twitter/GitHub/arXiv/知乎/微博/B站等）。
+具体命令参考 bb-browser skill，平台登录状态见 `~/.bb-browser/PLATFORMS.md`。
 
 ### mm 默认流程
 1. 找原始出处，优先原文而非转述
@@ -193,7 +194,7 @@ main 或 mm 可通过 bb-browser site 系统主动检索全平台（**必须加 
 - 链接深挖
 - 资料收集
 - resolve 原文
-- 在 mm 有 browser 的情况下，以"页面打不开"为由跳过委托
+- 在 mm 有 bb-browser 和 browser 的情况下，以"页面打不开"为由跳过委托
 
 除非派爸明确要求主 agent 直接做，否则视为违规。
 
@@ -202,7 +203,7 @@ main 或 mm 可通过 bb-browser site 系统主动检索全平台（**必须加 
 
 | 能力 | main | vega | mm | boy | soki-0 |
 |---|---|---|---|---|---|
-| exec (shell) | ✅ | ✅ | ❌ | ❌ | ✅ |
+| exec (shell) | ✅ | ✅ | ✅ | ❌ | ✅ |
 | cron | ✅ | ❌ | ❌ | ❌ | ❌ |
 | message | ✅ | ❌ | ✅ | ✅ | ✅ |
 | browser | ✅ | ❌ | ✅ | ❌ | ❌ |

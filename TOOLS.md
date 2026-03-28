@@ -103,13 +103,23 @@ mcporter config add dingtalk-bitable --url <URL> --scope home
 
 ## bb-browser（信息收集主力）
 
+> **状态**：✅ 已修复，OpenClaw 模式完全可用（2026-03-28）
+> 
+> **已知修复**：`dist/openclaw-bridge-*.js` 中 `buildOpenClawArgs` 函数有两处 bug，已在本地 dist 和源码同步修复：
+> 1. ~~`--timeout` flag~~ → 已移除（openclaw CLI 不支持此 flag）
+> 2. `--json` 位置错误（subcommand 之后）→ 改为 `--json` 在 subcommand **之前**
+> 
+> 如遇 `unknown option '--timeout'` 或 `unknown option '--json'`，优先检查 dist 文件是否未同步。
+
 - 源码：`/Users/pi-robo/workspace/bb-browser`（security/hardening 分支，v0.10.1）
 - CLI：`bb-browser`（~/bin/bb-browser wrapper）
-- Daemon 端口：localhost:19824（Bearer token 认证）
-- Token：`~/.bb-browser/daemon.token`（0600）
-- bb-sites：`~/.bb-browser/bb-sites/`（软链到项目目录，36+ 平台）
+- Skill：`~/.openclaw/workspace/skills/bb-browser/`（含完整 references 文档）
+- bb-sites：`~/.bb-browser/bb-sites/`（软链到项目，36 平台 100+ 命令）
+- 平台登录状态：`~/.bb-browser/PLATFORMS.md`（微博/Twitter/GitHub/知乎等均已验证 ✅）
 - 日志：`~/.bb-browser/logs/`（7 天滚动）
-- 平台登录状态：`~/.bb-browser/PLATFORMS.md`
+
+### 使用方式
+bb-browser 是 OpenClaw skill，遇到信息收集场景时自动加载 SKILL.md。以下命令仅作 fallback 参考。
 
 ### 两种运行模式
 
