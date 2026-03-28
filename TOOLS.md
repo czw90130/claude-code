@@ -119,38 +119,28 @@ mcporter config add dingtalk-bitable --url <URL> --scope home
 - 日志：`~/.bb-browser/logs/`（7 天滚动）
 
 ### 使用方式
-bb-browser 是 OpenClaw skill，遇到信息收集场景时自动加载 SKILL.md。以下命令仅作 fallback 参考。
-
-### 两种运行模式
-
-| 模式 | 命令 | 用途 |
-|------|------|------|
-| OpenClaw 模式 | `bb-browser site ... --openclaw` | main/mm 等 OpenClaw agent 使用，走内置浏览器 |
-| Standalone 模式 | `bb-browser site ...` | CC（Claude Code）使用，走 daemon + Chrome 扩展 |
-
-**main/mm 命令必须加 `--openclaw` 标志。**
+**主力：通过 exec 调用 `bb-browser` CLI（不加 `--openclaw`）→ daemon → 真实 Chrome 登录态。** main/mm/CC 统一用法。
+bb-browser 同时是 OpenClaw skill，遇到信息收集场景时自动加载 SKILL.md 提供指导。
 
 ### 常用命令
 
 ```bash
-bb-browser site list                                    # 所有 adapter
-bb-browser site <platform>/<command> [args] --openclaw   # OpenClaw agent 用
-bb-browser site <platform>/<command> [args]              # CC 用（standalone）
-bb-browser open <url>                                    # 打开页面
-bb-browser snapshot -i                                   # 可交互元素
-bb-browser fetch <url>                                   # 带登录态的 HTTP 请求
-bb-browser eval "<js>"                                   # 执行 JavaScript
-bb-browser close                                         # 关闭 tab
+bb-browser site list                          # 所有 adapter
+bb-browser site <platform>/<command> [args]   # 运行 adapter（走 daemon + Chrome）
+bb-browser open <url>                         # 打开页面
+bb-browser snapshot -i                        # 可交互元素
+bb-browser fetch <url>                        # 带登录态的 HTTP 请求
+bb-browser eval "<js>"                        # 执行 JavaScript
+bb-browser close                              # 关闭 tab
 ```
 
-### 与其他浏览器工具的分工
+### 工具优先级
 
-| 工具 | 场景 |
-|------|------|
-| bb-browser | 信息情报收集（有登录态）、平台数据、fetch API |
-| browser（OpenClaw 内置） | 通用 Web 自动化、不需登录态的操作 |
-
-读取被拦截的页面：优先 bb-browser fetch → browser 兜底。
+| 优先级 | 工具 | 场景 |
+|--------|------|------|
+| 1（主力） | exec + bb-browser CLI | 信息收集、平台数据、带登录态的 fetch（走 daemon + 真实 Chrome） |
+| 2（fallback） | browser（OpenClaw 内置） | bb-browser 不可用时的兜底浏览 |
+| 3（仅限公开 API） | exec + curl | 无需登录态的公开 REST API |
 
 ---
 

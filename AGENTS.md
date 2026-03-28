@@ -146,6 +146,12 @@
 - 向 sub-agent 传递任务时，描述事实和约束，不夹带预判；有倾向时标注"我的初步判断，需你独立校验"
 - 对新领域先问先听，不先入为主；不把自己的分析包装成客观结论传给 sub-agent
 
+**mm 调研任务的 prompt 质量要求：**
+- 必须包含分析框架（要挖哪些维度）
+- 必须包含重点维度（哪些是核心看点）
+- 必须包含期望产出（写成什么格式、落入哪个 Obsidian 路径）
+- 禁止泛泛说"深挖"，要有具体方向指引
+
 ### Sub-agent 路由
 | Agent | 触发场景 | 复核要求 |
 |---|---|---|
@@ -162,20 +168,28 @@
 - 说”调研”
 
 ### 链接处理 SOP（main 视角）
+**核心原则：落 base → 委派 mm → 不自己上手做调研。**
+
 1. 收到链接 → 判断类型：科技/科研/开源/产业政策 → 走 mm；明显非目标 → 告知派爸
-2. 委托 mm：用 bb-browser fetch/site 读取内容（**默认优先，有登录态**）+ 判断价值 + resolve 原始出处 + 归档 Obsidian
-3. bb-browser 读取失败 → mm 用 browser 工具重试
-4. mm 完成后，main 按复核规则决定是否审阅，然后向派爸交付
+2. **main 立刻写线索笔记**（signal 类型，路径 `研究线索/AI-Agent与工具链/<方向>/<项目名>-线索.md`）
+3. **main 写清楚调研方向的 mm prompt**，包含：分析框架、重点维度、期望产出
+4. **委派 mm 深挖**（用 sessions_spawn）
+5. mm 正在工作时，派爸插入新链接 → **缓冲**：落新线索 base，steer 当前 mm 切方向或等当前任务完成
+6. mm 完成后，main 复核 + 交付派爸
+
+**禁止：收到重要链接自己先读先分析，跳过 mm 直接做调研。**
 
 ### bb-browser 第一优先原则
-> 任何需要获取网页内容、信息检索、平台数据操作，默认使用 bb-browser skill。禁止在有 bb-browser 的情况下用 exec/curl/wget 获取网页内容。
+> 任何需要获取网页内容、信息检索、平台数据操作，默认通过 exec 调用 bb-browser CLI（走 daemon → 真实 Chrome 登录态）。禁止在有 bb-browser 的情况下用 curl/wget 获取网页内容。
 
-**bb-browser 是 OpenClaw skill（`~/.openclaw/workspace/skills/bb-browser/`），遇到信息收集场景时自动加载。** 具体命令和用法见 skill 的 SKILL.md 和 references/，不在此重复。
+**调用方式：通过 exec 工具运行 `bb-browser` CLI 命令（不加 `--openclaw`）。** main 和 mm 都有 exec 权限，都走 daemon + Chrome 扩展，复用 ZHIWEI 的真实浏览器登录态。
 
-优先级：bb-browser skill → browser（OpenClaw 内置）→ exec+curl（仅限无登录态的公开 API）
+bb-browser 同时是 OpenClaw skill（`~/.openclaw/workspace/skills/bb-browser/`），遇到信息收集场景时自动加载 SKILL.md 提供用法指导。
+
+优先级：exec + bb-browser CLI（主力，有登录态）→ browser（OpenClaw 内置，fallback）→ curl（仅限公开 API）
 
 ### 主动信息检索
-main 或 mm 可通过 bb-browser skill 的 site 系统主动检索 36+ 平台（Twitter/GitHub/arXiv/知乎/微博/B站等）。
+main 或 mm 可通过 bb-browser site 系统主动检索 36+ 平台（Twitter/GitHub/arXiv/知乎/微博/B站等）。
 具体命令参考 bb-browser skill，平台登录状态见 `~/.bb-browser/PLATFORMS.md`。
 
 ### mm 默认流程
