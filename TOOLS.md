@@ -101,6 +101,39 @@ mcporter config add dingtalk-bitable --url <URL> --scope home
 
 ---
 
+## bb-browser（信息收集主力）
+
+- 源码：`/Users/pi-robo/workspace/bb-browser`（security/hardening 分支，v0.10.1）
+- CLI：`bb-browser`（~/bin/bb-browser wrapper）
+- Daemon 端口：localhost:19824（Bearer token 认证）
+- Token：`~/.bb-browser/daemon.token`（0600）
+- bb-sites：`~/.bb-browser/bb-sites/`（软链到项目目录，36+ 平台）
+- 日志：`~/.bb-browser/logs/`（7 天滚动）
+- 平台登录状态：`~/.bb-browser/PLATFORMS.md`
+
+### 常用命令
+
+```bash
+bb-browser site list                          # 所有 adapter
+bb-browser site <platform>/<command> [args]   # 运行 adapter
+bb-browser open <url>                         # 打开页面
+bb-browser snapshot -i                        # 可交互元素
+bb-browser fetch <url>                        # 带登录态的 HTTP 请求
+bb-browser eval "<js>"                        # 执行 JavaScript
+bb-browser close                              # 关闭 tab
+```
+
+### 与其他浏览器工具的分工
+
+| 工具 | 场景 |
+|------|------|
+| bb-browser | 信息情报收集（有登录态）、平台数据、fetch API |
+| browser（OpenClaw 内置） | 通用 Web 自动化、不需登录态的操作 |
+
+读取被拦截的页面：优先 bb-browser fetch → browser 兜底。
+
+---
+
 ## mcporter / MCP 基础信息
 
 ### mcporter

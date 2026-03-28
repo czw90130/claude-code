@@ -163,9 +163,19 @@
 
 ### 链接处理 SOP（main 视角）
 1. 收到链接 → 判断类型：科技/科研/开源/产业政策 → 走 mm；明显非目标 → 告知派爸
-2. 委托 mm：读取内容 + 判断价值 + resolve 原始出处 + 归档 Obsidian
-3. mm 读取被拦截 → mm 用 browser 工具重试（mm 有 browser 权限，见 §7）
+2. 委托 mm：用 bb-browser fetch/site 读取内容（优先，有登录态）+ 判断价值 + resolve 原始出处 + 归档 Obsidian
+3. bb-browser 读取失败 → mm 用 browser 工具重试
 4. mm 完成后，main 按复核规则决定是否审阅，然后向派爸交付
+
+### 主动信息检索
+main 或 mm 可通过 bb-browser site 系统主动检索全平台：
+- `bb-browser site twitter/search "关键词"` — 科技动态
+- `bb-browser site github/repo owner/repo` — 仓库信息
+- `bb-browser site arxiv/search "topic"` — 论文检索
+- `bb-browser site zhihu/hot` / `weibo/hot` — 中文科技热点
+- `bb-browser site bilibili/search "关键词"` — 视频/教程
+- 完整平台列表：`bb-browser site list`
+- 平台登录状态：`~/.bb-browser/PLATFORMS.md`
 
 ### mm 默认流程
 1. 找原始出处，优先原文而非转述
