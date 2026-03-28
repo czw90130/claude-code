@@ -111,16 +111,26 @@ mcporter config add dingtalk-bitable --url <URL> --scope home
 - 日志：`~/.bb-browser/logs/`（7 天滚动）
 - 平台登录状态：`~/.bb-browser/PLATFORMS.md`
 
+### 两种运行模式
+
+| 模式 | 命令 | 用途 |
+|------|------|------|
+| OpenClaw 模式 | `bb-browser site ... --openclaw` | main/mm 等 OpenClaw agent 使用，走内置浏览器 |
+| Standalone 模式 | `bb-browser site ...` | CC（Claude Code）使用，走 daemon + Chrome 扩展 |
+
+**main/mm 命令必须加 `--openclaw` 标志。**
+
 ### 常用命令
 
 ```bash
-bb-browser site list                          # 所有 adapter
-bb-browser site <platform>/<command> [args]   # 运行 adapter
-bb-browser open <url>                         # 打开页面
-bb-browser snapshot -i                        # 可交互元素
-bb-browser fetch <url>                        # 带登录态的 HTTP 请求
-bb-browser eval "<js>"                        # 执行 JavaScript
-bb-browser close                              # 关闭 tab
+bb-browser site list                                    # 所有 adapter
+bb-browser site <platform>/<command> [args] --openclaw   # OpenClaw agent 用
+bb-browser site <platform>/<command> [args]              # CC 用（standalone）
+bb-browser open <url>                                    # 打开页面
+bb-browser snapshot -i                                   # 可交互元素
+bb-browser fetch <url>                                   # 带登录态的 HTTP 请求
+bb-browser eval "<js>"                                   # 执行 JavaScript
+bb-browser close                                         # 关闭 tab
 ```
 
 ### 与其他浏览器工具的分工

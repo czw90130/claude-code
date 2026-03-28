@@ -168,12 +168,12 @@
 4. mm 完成后，main 按复核规则决定是否审阅，然后向派爸交付
 
 ### 主动信息检索
-main 或 mm 可通过 bb-browser site 系统主动检索全平台：
-- `bb-browser site twitter/search "关键词"` — 科技动态
-- `bb-browser site github/repo owner/repo` — 仓库信息
-- `bb-browser site arxiv/search "topic"` — 论文检索
-- `bb-browser site zhihu/hot` / `weibo/hot` — 中文科技热点
-- `bb-browser site bilibili/search "关键词"` — 视频/教程
+main 或 mm 可通过 bb-browser site 系统主动检索全平台（**必须加 `--openclaw`**）：
+- `bb-browser site twitter/search "关键词" --openclaw` — 科技动态
+- `bb-browser site github/repo owner/repo --openclaw` — 仓库信息
+- `bb-browser site arxiv/search "topic" --openclaw` — 论文检索
+- `bb-browser site zhihu/hot --openclaw` / `weibo/hot --openclaw` — 中文科技热点
+- `bb-browser site bilibili/search "关键词" --openclaw` — 视频/教程
 - 完整平台列表：`bb-browser site list`
 - 平台登录状态：`~/.bb-browser/PLATFORMS.md`
 
